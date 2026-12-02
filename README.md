@@ -8,7 +8,7 @@
 | `Scripts/` | alle Python-Skripte fuer Auswertung und Plots |
 | `Scripts/excercise_1/` | ROS-2-Paket mit den Nodes und Launch-Dateien fuer Uebung 1 (eigene README) |
 | `Results/` | Ergebnisse als CSV sowie `Auswertung_Laserscanner_4_5.md` |
-| `Images/` | alle Plots, RViz-Screenshots und das Foto des Testfelds |
+| `Images/` | alle Plots, RViz-Screenshots und Fotos des Testfelds (`Turtlebot3_TopView.jpeg`, `Testfeld_*.jpeg`) |
 | `Exercise_1.pdf`, `Exercise_1_Zusatz.pdf` | Angabe |
 
 Die Skripte bestimmen ihre Pfade relativ zum Repo-Ordner. Bags koennen deshalb nur mit
@@ -94,9 +94,7 @@ Mit `Ctrl+C` kann die Wiedergabe abgebrochen werden. Ein bereits laufender Playe
 danach die Odometrie aus den echten Encoder-Daten. Ein anderer Bag kann als Argument
 angegeben werden (`python3 Scripts/odometry_calculations.py rosbag2_2026_11_12-09_56_59`).
 Vorhandene Ergebnisse: `trajectories_09_56_59`, `trajectories_11_04_08`,
-`trajectories_11_10_48` (jeweils CSV, Punkte-CSV und Plot). `trajectories.csv` ist ein
-weiterer Lauf mit `rosbag2_2026_11_12-11_10_48`. `Images/Odometrie_19_11_12_28.png` ist ein
-Bildschirmfoto des Odometrie-Vergleichsplots (`rosbag2_2026_11_19-12_28_12`).
+`trajectories_11_10_48` (jeweils CSV, Punkte-CSV und Plot).
 
 # Exercise 1 – Laserscanner
 
@@ -109,13 +107,15 @@ Schriftliche Auswertung zu Punkt 4 und 5: **`Results/Auswertung_Laserscanner_4_5
 | Histogramm der Distanzsummen (Punkt 5) | `python3 Scripts/plot_scan_histogram.py Results/5minSTILL_scan_sums.csv` | `Images/5minSTILL_scan_sums_histogram.png` |
 | Vergleich Ausgangslage / um 90° gedreht | `python3 Scripts/compare_scan_bags.py subset_5minSTILL subset_5min_90d --labels "Ausgangslage (5minSTILL)" "um 90° gedreht (5min_90d)"` | `Images/vergleich_5min_{ausrichtung,sigma_intensitaet}.png` |
 | x/y-Darstellung und Ueberlagerung mit dem Foto | `python3 Scripts/plot_scan_overlay.py subset_5minSTILL subset_5min_90d` | `Images/scan_xy_{sensor,foto,foto_sigma}.png` |
+| Zusatz: Orientierungskorrektur ueber das Winkelhistogramm | `python3 Scripts/angle_histogram.py` (Standard: 5minSTILL vs. 5min_90d, Schaetzung `--estimate 90`) | `Images/vergleich_5min_winkelhistogramm.png` |
 | Dasselbe als ROS-Nodes mit RViz (Bags vom 12.11.) | `ros2 launch excercise_1 laser_replay.launch.py bags:="Messaufnahmen/rosbag2_2026_11_12-10_55_22 Messaufnahmen/rosbag2_2026_11_12-10_56_01"` | `Results/scan_statistics.csv`, `Results/scan_sums.csv` |
 
 Fuer `subset_5min_90d` gelten dieselben Befehle mit `subset_5min_90d` bzw. Praefix
 `5min_90d_`. Das Histogramm-Skript waehlt die Klassenbreite standardmaessig nach
 Freedman-Diaconis (`--bin-width fd|scott|sturges|<m>`). Fuer das Foto ist die Lage des Scans
 im Bild voreingestellt, `--fit` passt sie automatisch neu an. RViz-Screenshots:
-`Images/RVIZ_Bild5minSTILL.png`, `Images/RVIZ_Bild90degree.png`.
+`Images/RVIZ_Bild5minSTILL.png`, `Images/RVIZ_Bild90degree.png`. `angle_histogram.py` braucht
+kein ROS, es liest die beiden Statistik-CSVs aus `Results/`.
 
 Die folgenden drei Skripte sind eine zweite, unabhaengige Auswertung derselben Bags.
 

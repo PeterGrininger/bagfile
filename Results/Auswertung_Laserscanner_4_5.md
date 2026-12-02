@@ -98,7 +98,7 @@ Die Standardabweichung ist nicht gleichmäßig verteilt. Sie bildet vier deutlic
 | Ausreißer (σ ≥ 2 cm) | 8 | 27 mm | an Sprungstellen | meist < 2000 |
 
 Die Plots zeigen also signifikante Abweichungen in einzelnen Richtungen. Wählt man als Schwelle
-das Dreifache des Medians (≈ 0,7 mm), liegen 142 Strahlen (90°-Aufnahme: 154) darüber. Das sind
+das Dreifache des Medians (≈ 7,6 mm), liegen 142 Strahlen (90°-Aufnahme: 154) darüber. Das sind
 fast genau die Gruppen „erhöht“ und „Ausreißer“.
 
 ### Interpretation
