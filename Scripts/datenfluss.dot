@@ -1,0 +1,31 @@
+// Datenfluss Uebung 1: Quellen -> Topics -> eigene Nodes (rot) -> Ergebnisse
+// dot -Tpng -Gdpi=150 Scripts/datenfluss.dot -o Images/datenfluss.png
+digraph datenfluss {
+  rankdir=TB; nodesep=0.15; ranksep=0.28;
+  node [fontname="Liberation Sans", fontsize=13, style="rounded,filled", fillcolor="#f2f2f2", color="#7f7f7f", penwidth=1.2, margin="0.08,0.04"];
+  edge [color="#595959", arrowsize=0.7, penwidth=1.1, fontname="DejaVu Sans Mono", fontsize=12];
+
+  src [shape=box, label="TurtleBot3 (live)  oder  ros2 bag play (Wiedergabe)"];
+
+  node [shape=ellipse, fillcolor="white", fontname="DejaVu Sans Mono", fontsize=12, margin="0.04,0.02"];
+  ss [label="/sensor_state"]; imu [label="/imu"]; odom [label="/odom"];
+  tfb [label="/tf_bag"]; scan [label="/scan"];
+
+  node [shape=box, style="rounded,filled", fillcolor="#fde6e9", color="#e40726", penwidth=1.6, fontname="Liberation Sans", fontsize=13, margin="0.08,0.04"];
+  mo [label="my_odometry"]; tl [label="trajectory_logger"]; tff [label="tf_filter"];
+  st [label="scan_statistics\nscan_sum"];
+  py [label="Python-Skripte\n→ Plots, Kennzahlen"];
+
+  node [shape=note, style="filled", fillcolor="white", color="#7f7f7f", penwidth=1.0, fontsize=12];
+  csv [label="CSV-Dateien\n(Results/)"];
+  rviz [shape=box, style="rounded,filled", fillcolor="#f2f2f2", fontsize=13, label="RViz"];
+
+  src -> {ss imu odom tfb scan};
+  {ss imu} -> mo;
+  mo -> tl [label="/my_odom\n/my_odom_imu"];
+  mo -> rviz [label="Pfade"];
+  odom -> tl;
+  tl -> csv; st -> csv; csv -> py;
+  tfb -> tff; tff -> rviz [label="/tf"];
+  scan -> st; scan -> rviz;
+}
