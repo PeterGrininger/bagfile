@@ -1,0 +1,67 @@
+# AMCL for the bag of 17.12. (TurtleBot3 Burger, LDS-01, map from Cartographer).
+# Starting point: amcl_default.yaml (= turtlebot3_navigation2/param/burger.yaml).
+# Every change is marked with "# CHANGED <default> -> <new>: reason".
+amcl:
+  ros__parameters:
+    # --- motion model (odometry noise, Probabilistic Robotics sample_motion_model_odometry)
+    robot_model_type: "nav2_amcl::DifferentialMotionModel"
+    alpha1: 0.2          # rotation noise caused by rotation
+    alpha2: 0.2          # rotation noise caused by translation
+    alpha3: 0.2          # translation noise caused by translation
+    alpha4: 0.2          # translation noise caused by rotation
+    alpha5: 0.2          # only for the omni model
+
+    # --- frames / topics
+    base_frame_id: "base_footprint"
+    odom_frame_id: "odom"
+    global_frame_id: "map"
+    scan_topic: scan
+    map_topic: map
+    first_map_only: false
+    tf_broadcast: true
+    transform_tolerance: 0.5
+    save_pose_rate: 0.5
+
+    # --- sensor model (likelihood field)
+    laser_model_type: "likelihood_field"
+    laser_max_range: 3.5      # CHANGED 100.0 -> 3.5: LDS-01 range_max, longer values are unreliable
+    laser_min_range: 0.12     # CHANGED -1.0 -> 0.12: explicit (LDS-01 range_min, 0 = no echo)
+    max_beams: 120            # CHANGED 60 -> 120: 27 % of the beams have no echo; more beams
+                              #   make similar places distinguishable (global localization)
+    laser_likelihood_max_dist: 2.0
+    sigma_hit: 0.1            # CHANGED 0.2 -> 0.1: map resolution 0.05 m, walls in the
+                              #   Cartographer map are sharp -> narrower likelihood
+    z_hit: 0.8                # CHANGED 0.5 -> 0.8 and z_rand 0.5 -> 0.2: a wrong pose must get a
+    z_rand: 0.2               #   clearly lower weight, otherwise the average weight hardly drops
+                              #   after a kidnapping and the recovery (alpha_slow/fast) never starts
+    z_short: 0.05             # not used by likelihood_field
+    z_max: 0.05               # not used by likelihood_field
+    lambda_short: 0.1         # not used by likelihood_field
+    do_beamskip: false
+    beam_skip_distance: 0.5
+    beam_skip_error_threshold: 0.9
+    beam_skip_threshold: 0.3
+
+    # --- particle filter, KLD sampling (Fox 2003)
+    min_particles: 200        # CHANGED 500 -> 200: once localized, few particles suffice
+    max_particles: 5000       # CHANGED 2000 -> 5000: global localization / kidnapping needs
+                              #   particles everywhere in the free space (~14 m^2)
+    pf_err: 0.05              # KLD: max. error between true and estimated distribution
+    pf_z: 0.99                # KLD: upper standard normal quantile (confidence 1 - delta)
+    resample_interval: 1
+    update_min_d: 0.05        # CHANGED 0.25 -> 0.05: the robot drives only 3.3 m in the bag,
+    update_min_a: 0.1         # CHANGED 0.2 -> 0.1:   with the defaults the filter would be
+                              #   updated only ~15 times
+    # --- Augmented MCL: random particles when the measurement fits worse than usual
+    recovery_alpha_slow: 0.001  # CHANGED 0.0 -> 0.001 (long-term average of the weights)
+    recovery_alpha_fast: 0.1    # CHANGED 0.0 -> 0.1   (short-term average of the weights)
+                                #   p_random = max(0, 1 - w_fast / w_slow) -> kidnapped robot
+
+    # --- initial pose (overridden by the launch file)
+    set_initial_pose: false
+    always_reset_initial_pose: false
+    initial_pose:
+      x: 0.0
+      y: 0.0
+      z: 0.0
+      yaw: 0.0
